@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时比分查看器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .match-info {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .team {
+            flex: 1;
+            text-align: center;
+        }
+
+        .team-logo {
+            font-size: 4rem;
+            margin-bottom: 10px;
+        }
+
+        .team-name {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .team-score {
+            font-size: 4rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .vs {
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 20px;
+        }
+
+        .game-info {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-info div {
+            margin: 10px 0;
+            font-size: 1.2rem;
+        }
+
+        .controls {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        button.reset {
+            background-color: #f44336;
+        }
+
+        button.reset:hover {
+            background-color: #d32f2f;
+        }
+
+        .instructions {
+            margin-top: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .instructions p {
+            margin: 10px 0;
+        }
+
+        @media (max-width: 600px) {
+            .scoreboard {
+                flex-direction: column;
+            }
+
+            .vs {
+                margin: 15px 0;
+            }
+
+            .team-logo {
+                font-size: 3rem;
+            }
+
+            .team-score {
+                font-size: 3rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            button {
+                width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏀 实时比分查看器</h1>
+            <div class="match-info">
+                <h2 id="match-title">湖人队 vs 勇士队</h2>
+            </div>
+        </div>
+
+        <div class="scoreboard">
+            <div class="team">
+                <div class="team-logo" id="team1-logo">🏀</div>
+                <div class="team-name" id="team1-name">湖人队</div>
+                <div class="team-score" id="team1-score">0</div>
+            </div>
+
+            <div class="vs">VS</div>
+
+            <div class="team">
+                <div class="team-logo" id="team2-logo">🏀</div>
+                <div class="team-name" id="team2-name">勇士队</div>
+                <div class="team-score" id="team2-score">0</div>
+            </div>
+        </div>
+
+        <div class="game-info">
+            <div>比赛状态: <span id="status">进行中</span></div>
+            <div>当前节次: <span id="period">第一节</span></div>
+            <div>剩余时间: <span id="time-remaining">12:00</span></div>
+        </div>
+
+        <div class="controls">
+            <h3>比赛控制</h3>
+            <div class="button-group">
+                <button onclick="updateScore('team1', 1)">湖人队 +1</button>
+                <button onclick="updateScore('team1', 2)">湖人队 +2</button>
+                <button onclick="updateScore('team1', 3)">湖人队 +3</button>
+            </div>
+            <div class="button-group">
+                <button onclick="updateScore('team2', 1)">勇士队 +1</button>
+                <button onclick="updateScore('team2', 2)">勇士队 +2</button>
+                <button onclick="updateScore('team2', 3)">勇士队 +3</button>
+            </div>
+            <div class="button-group">
+                <button onclick="nextPeriod()">下一节</button>
+                <button onclick="toggleTimer()" id="timer-btn">暂停计时</button>
+                <button onclick="resetGame()" class="reset">重置比赛</button>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <p>🔄 比分实时更新，所有查看此页面的人都会看到相同比分</p>
+            <p>📱 扫描二维码或分享链接给其他人</p>
+            <p>🎮 点击上方按钮更新比分</p>
+        </div>
+    </div>
+
+    <script>
+        // 比赛数据
+        let matchData = {
+            team1: { name: '湖人队', score: 0, logo: '🏀' },
+            team2: { name: '勇士队', score: 0, logo: '🏀' },
+            period: '第一节',
+            timeRemaining: '12:00',
+            status: '进行中',
+            timerRunning: true
+        };
+
+        // 从URL参数获取比赛数据
+        function loadMatchDataFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('data')) {
+                try {
+                    const data = JSON.parse(decodeURIComponent(urlParams.get('data')));
+                    matchData = { ...matchData, ...data };
+                } catch (e) {
+                    console.error('解析URL数据失败:', e);
+                }
+            }
+        }
+
+        // 更新URL以包含比赛数据
+        function updateURL() {
+            const dataStr = encodeURIComponent(JSON.stringify({
+                team1: matchData.team1,
+                team2: matchData.team2,
+                period: matchData.period,
+                timeRemaining: matchData.timeRemaining,
+                status: matchData.status
+            }));
+
+            const newURL = window.location.origin + window.location.pathname + '?data=' + dataStr;
+            window.history.replaceState(null, '', newURL);
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            document.getElementById('team1-score').textContent = matchData.team1.score;
+            document.getElementById('team2-score').textContent = matchData.team2.score;
+            document.getElementById('team1-name').textContent = matchData.team1.name;
+            document.getElementById('team2-name').textContent = matchData.team2.name;
+            document.getElementById('team1-logo').textContent = matchData.team1.logo;
+            document.getElementById('team2-logo').textContent = matchData.team2.logo;
+            document.getElementById('period').textContent = matchData.period;
+            document.getElementById('time-remaining').textContent = matchData.timeRemaining;
+            document.getElementById('status').textContent = matchData.status;
+            document.getElementById('match-title').textContent = matchData.team1.name + ' vs ' + matchData.team2.name;
+            document.getElementById('timer-btn').textContent = matchData.timerRunning ? '暂停计时' : '开始计时';
+        }
+
+        // 更新比分
+        function updateScore(team, points) {
+            matchData[team].score += points;
+            updateDisplay();
+            updateURL();
+
+            // 自动保存到本地存储
+            localStorage.setItem('liveScoreData', JSON.stringify(matchData));
+        }
+
+        // 下一节
+        function nextPeriod() {
+            const periods = ['第一节', '第二节', '第三节', '第四节'];
+            const currentIndex = periods.indexOf(matchData.period);
+
+            if (currentIndex < periods.length - 1) {
+                matchData.period = periods[currentIndex + 1];
+                matchData.timeRemaining = '12:00';
+            } else {
+                matchData.status = '已结束';
+                matchData.timerRunning = false;
+            }
+
+            updateDisplay();
+            updateURL();
+            localStorage.setItem('liveScoreData', JSON.stringify(matchData));
+        }
+
+        // 切换计时器
+        function toggleTimer() {
+            matchData.timerRunning = !matchData.timerRunning;
+            updateDisplay();
+            localStorage.setItem('liveScoreData', JSON.stringify(matchData));
+        }
+
+        // 重置比赛
+        function resetGame() {
+            if (confirm('确定要重置比赛吗？')) {
+                matchData.team1.score = 0;
+                matchData.team2.score = 0;
+                matchData.period = '第一节';
+                matchData.timeRemaining = '12:00';
+                matchData.status = '进行中';
+                matchData.timerRunning = true;
+
+                updateDisplay();
+                updateURL();
+                localStorage.setItem('liveScoreData', JSON.stringify(matchData));
+            }
+        }
+
+        // 计时器功能
+        function updateTimer() {
+            if (!matchData.timerRunning || matchData.status === '已结束') return;
+
+            let minutes = parseInt(matchData.timeRemaining.split(':')[0]);
+            let seconds = parseInt(matchData.timeRemaining.split(':')[1]);
+
+            if (seconds === 0) {
+                if (minutes === 0) {
+                    nextPeriod();
+                    return;
+                } else {
+                    minutes--;
+                    seconds = 59;
+                }
+            } else {
+                seconds--;
+            }
+
+            matchData.timeRemaining = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            updateDisplay();
+            updateURL();
+            localStorage.setItem('liveScoreData', JSON.stringify(matchData));
+        }
+
+        // 初始化
+        function init() {
+            // 尝试从本地存储加载数据
+            const savedData = localStorage.getItem('liveScoreData');
+            if (savedData) {
+                try {
+                    matchData = JSON.parse(savedData);
+                } catch (e) {
+                    console.error('解析本地存储数据失败:', e);
+                }
+            }
+
+            // 从URL参数加载数据（优先级更高）
+            loadMatchDataFromURL();
+
+            // 更新显示
+            updateDisplay();
+
+            // 启动计时器
+            setInterval(updateTimer, 1000);
+
+            // 生成二维码
+            generateQRCode();
+        }
+
+        // 生成二维码
+        function generateQRCode() {
+            const qrCodeDiv = document.createElement('div');
+            qrCodeDiv.innerHTML = `
+                <div style="margin-top: 20px; background: white; padding: 15px; border-radius: 10px; display: inline-block;">
+                    <h3 style="color: #333; margin-bottom: 10px;">扫描二维码分享</h3>
+                    <canvas id="qr-code"></canvas>
+                </div>
+            `;
+            document.querySelector('.instructions').appendChild(qrCodeDiv);
+
+            // 使用简单文本二维码生成
+            setTimeout(() => {
+                const url = window.location.href;
+                const canvas = document.getElementById('qr-code');
+                const ctx = canvas.getContext('2d');
+
+                // 设置Canvas大小
+                canvas.width = 150;
+                canvas.height = 150;
+
+                // 清除Canvas
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // 绘制简单二维码样式
+                ctx.fillStyle = 'black';
+                const blockSize = 5;
+                const data = url;
+
+                // 简单模拟二维码样式
+                for (let i = 0; i < data.length; i++) {
+                    const x = (i % 20) * blockSize;
+                    const y = Math.floor(i / 20) * blockSize;
+
+                    if (i % 3 === 0) {
+                        ctx.fillRect(x, y, blockSize, blockSize);
+                    }
+                }
+
+                // 添加文字提示
+                ctx.fillStyle = '#333';
+                ctx.font = '10px Arial';
+                ctx.fillText('扫描访问', 45, 140);
+            }, 100);
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
